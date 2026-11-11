@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 
 # shellcheck disable=SC2016
+export FZF_PRS_MINE_TEMPLATE='{{range .}}
+  {{- $reviews := .reviews}}
+  {{- $approvers := ""}}
+  {{- range $i, $review := $reviews}}
+    {{- $approved := eq $review.state "APPROVED"}}
+    {{- range $j, $later := $reviews}}
+      {{- if and (gt $j $i) (eq $later.author.login $review.author.login) (ne $later.state "COMMENTED") (ne $later.state "PENDING")}}{{$approved = false}}{{end}}
+    {{- end}}
+    {{- if $approved}}{{if $approvers}}{{$approvers = printf "%s, %s" $approvers $review.author.login}}{{else}}{{$approvers = $review.author.login}}{{end}}{{end}}
+  {{- end}}
+  {{- printf "%s\t%s\t%s\t%s\t%s\t%s\n" (printf "#%v" .number | autocolor "green") .reviewDecision $approvers .title .headRefName (timeago .updatedAt)}}
+{{- end}}'
+
+# shellcheck disable=SC2016
 gh pr list --limit=250 --json number,title,headRefName,updatedAt,author --template '{{range .}}{{$author := .author.login}}{{if .author.name}}{{$author = printf "%s (%s)" .author.name .author.login}}{{end}}{{printf "%s\t%s\t%s\t%s\t%s\n" (printf "#%v" .number | autocolor "green") $author .title .headRefName (timeago .updatedAt)}}{{end}}' |
   fzf \
     --delimiter "\t" \
@@ -8,11 +22,13 @@ gh pr list --limit=250 --json number,title,headRefName,updatedAt,author --templa
     --footer-label="Help" \
     --footer-label-pos=3 \
     --footer-border \
-    --footer=$'[ENTER] Open in GitHub\n[CTRL-E] Checkout PR locally\n[CTRL-D] View PR diff\n[CTRL-V] Preview PR\n[CTRL-Y] Preview checks\n[CTRL-T] Reload with open+closed PRs' \
+    --footer=$'[ENTER] Open in GitHub\n[CTRL-E] Checkout PR locally\n[CTRL-D] View PR diff\n[CTRL-V] Preview PR\n[CTRL-Y] Preview checks\n[CTRL-/] Toggle preview\n[CTRL-T] Reload with open+closed PRs\n[CTRL-O] Reload with only my PRs' \
     --preview="GH_FORCE_TTY=true CLICOLOR_FORCE=1 gh pr view --comments {1}" \
     --bind="enter:become(gh pr view -w {1})" \
     --bind="ctrl-e:become(gh pr checkout {1})" \
     --bind="ctrl-t:reload(gh pr list --state=all --limit=10000)" \
+    --bind='ctrl-o:reload:gh pr list --author=@me --limit=250 --json number,title,headRefName,updatedAt,reviewDecision,reviews --template "$FZF_PRS_MINE_TEMPLATE"' \
     --bind="ctrl-y:change-preview(GH_FORCE_TTY=true CLICOLOR_FORCE=1 gh pr checks --watch {1})" \
     --bind="ctrl-v:change-preview(GH_FORCE_TTY=true CLICOLOR_FORCE=1 gh pr view --comments {1})" \
-    --bind="ctrl-d:change-preview(GH_FORCE_TTY=true CLICOLOR_FORCE=1 gh pr diff {1})"
+    --bind="ctrl-d:change-preview(GH_FORCE_TTY=true CLICOLOR_FORCE=1 gh pr diff {1})" \
+    --bind="ctrl-/:toggle-preview"

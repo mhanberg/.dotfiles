@@ -2,8 +2,8 @@
   home.packages =
     with pkgs;
     [
-      (pkgs.callPackage ../home/diy/weave/default.nix { })
-      (pkgs.callPackage ../home/diy/zk-graph-view/default.nix { })
+      # (pkgs.callPackage ../home/diy/weave/default.nix { })
+      # (pkgs.callPackage ../home/diy/zk-graph-view/default.nix { })
       actionlint
       alejandra
       argc
@@ -31,7 +31,6 @@
       gawk
       git
       git-lfs
-      google-chrome
       hyperfine
       jq
       just
@@ -70,7 +69,7 @@
       zsh
     ]
     ++ (
-      if pkgs.stdenv.isLinux then
+      if pkgs.stdenv.hostPlatform.isLinux then
         [
           gcc
           coreutils

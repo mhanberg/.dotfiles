@@ -122,7 +122,10 @@ in
 
   programs.gh = {
     enable = true;
-    extensions = with pkgs; [ gh-notify ];
+    extensions = with pkgs; [
+      gh-stack
+      gh-notify
+    ];
   };
 
   programs.git = {
@@ -226,7 +229,7 @@ in
     };
 
     profileExtra =
-      if pkgs.stdenv.isDarwin then
+      if pkgs.stdenv.hostPlatform.isDarwin then
         ''
           eval $(/opt/homebrew/bin/brew shellenv zsh)
         ''

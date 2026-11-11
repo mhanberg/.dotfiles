@@ -4,7 +4,6 @@
   fetchFromGitHub,
   setuptools,
   ipython,
-  kivy,
   matplotlib,
   networkx,
   numpy,
@@ -33,7 +32,6 @@ buildPythonPackage (finalAttrs: {
 
   dependencies = [
     ipython
-    kivy
     matplotlib
     networkx
     numpy

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Hides every comment fraime-reviewer left on the GitHub pull request for the current branch:
+# conversation comments, reviews and inline review comments. Reacts to each comment with 👎 just
+# before hiding it. Hiding is the same as "Hide > Outdated" in GitHub's comment menu. Needs gh,
+# logged in with write access to the repository.
+#
+# Usage: hide-fraime-comments [-n]
+#   -n  dry run: list the comments it would react to and hide, without changing them
+set -euo pipefail
+
+usage() {
+  echo "usage: $0 [-n]" >&2
+  exit 2
+}
+
+dry_run=false
+while getopts n opt; do
+  case "$opt" in
+    n) dry_run=true ;;
+    *) usage ;;
+  esac
+done
+shift $((OPTIND - 1))
+[ $# -eq 0 ] || usage
+pr=$(gh pr view --json number --jq .number)
+repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+
+# Conversation comments, reviews and inline review comments, one "<node id> <url>" per line.
+comments=$(
+  for path in "issues/$pr/comments" "pulls/$pr/reviews" "pulls/$pr/comments"; do
+    gh api --paginate "repos/$repo/$path" \
+      --jq '.[] | select(.user.login == "fraime-reviewer[bot]") | "\(.node_id) \(.html_url)"'
+  done
+)
+
+if [ -z "$comments" ]; then
+  echo "No comments from fraime-reviewer on $repo#$pr."
+  exit 0
+fi
+
+# shellcheck disable=SC2016
+while read -r id url; do
+  minimized=$(gh api graphql -f id="$id" \
+    -f query='query($id: ID!) { node(id: $id) { ... on Minimizable { isMinimized } } }' \
+    --jq .data.node.isMinimized)
+  if [ "$minimized" = true ]; then
+    echo "already hidden: $url"
+  elif [ "$dry_run" = true ]; then
+    echo "would react 👎 and hide: $url"
+  else
+    gh api graphql -f id="$id" \
+      -f query='mutation($id: ID!) { addReaction(input: {subjectId: $id, content: THUMBS_DOWN}) { reaction { content } } }' \
+      >/dev/null
+    gh api graphql -f id="$id" \
+      -f query='mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: OUTDATED}) { minimizedComment { isMinimized } } }' \
+      >/dev/null
+    echo "reacted 👎 and hid: $url"
+  fi
+done <<<"$comments"

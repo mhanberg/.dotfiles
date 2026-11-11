@@ -10,7 +10,7 @@
     prefix = "C-s";
     baseIndex = 1;
     terminal = "xterm-ghostty";
-    shell = if pkgs.stdenv.isDarwin then "/bin/zsh" else "~/.nix-profile/bin/zsh";
+    shell = if pkgs.stdenv.hostPlatform.isDarwin then "/bin/zsh" else "~/.nix-profile/bin/zsh";
     extraConfig = ''
       bind-key - split-window -v -c '#{pane_current_path}'
       bind-key \\ split-window -h -c '#{pane_current_path}'
@@ -41,7 +41,7 @@
       set -g renumber-windows on
       bind-key b break-pane -d
 
-      bind C-j new-pane -x "90%" -y "90%" -X "5%" -Y 1 -S "fg=#c4a7e7" "tmux-switch-clients"
+      bind C-j new-pane -x "50%" -y "50%" -X "25%" -Y 1 -S "fg=#c4a7e7" "tmux-switch-clients"
       bind C-y new-pane -x "50%" -y "50%" -X "25%" -Y 1 -S "fg=#c4a7e7" "tmux-open-project"
 
       bind C-m new-pane -x "80%" -y "80%" -X "10%" -Y "10%" -S "fg=#c4a7e7" -c "#{pane_current_path}" "lazygit"
