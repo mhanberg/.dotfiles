@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Shows your open PRs in the current repo, whether they are approved, who approved them, and how many comments they have.
+# Usage: watch-my-prs.sh [--poll SECONDS]
+# Checks every 30 seconds unless you pass --poll. Press Ctrl-C to stop.
+set -euo pipefail
+
+interval=30
+
+while (($#)); do
+  if [[ $1 == --poll && ${2-} =~ ^[1-9][0-9]*$ ]]; then
+    interval=$2
+    shift 2
+  else
+    echo "Usage: $0 [--poll SECONDS], where SECONDS is a whole number above 0" >&2
+    exit 1
+  fi
+done
+
+repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+
+# latestOpinionatedReviews keeps each reviewer's latest approval or change request,
+# so an approval still counts when the reviewer leaves a comment after it.
+# shellcheck disable=SC2016
+query='
+query($q: String!) {
+  search(query: $q, type: ISSUE, first: 100) {
+    nodes {
+      ... on PullRequest {
+        number
+        title
+        reviewDecision
+        totalCommentsCount
+        latestOpinionatedReviews(first: 100) {
+          nodes { state author { login } }
+        }
+      }
+    }
+  }
+}'
+
+filter='
+.data.search.nodes[]
+| [
+    "#\(.number)",
+    (.reviewDecision // "-" | ascii_downcase | gsub("_"; " ")),
+    ([.latestOpinionatedReviews.nodes[] | select(.state == "APPROVED") | .author.login // "ghost"] | join(", ") | if . == "" then "-" else . end),
+    (.totalCommentsCount // "-" | tostring),
+    .title
+  ]
+| join("\t")'
+
+while true; do
+  checked_at=$(date +%H:%M:%S)
+
+  if prs=$(gh api graphql -f query="$query" -f q="repo:$repo is:pr is:open author:@me sort:created-desc" --jq "$filter"); then
+    clear
+    echo "Your open PRs in $repo (checked at $checked_at, every ${interval}s)"
+    echo
+
+    if [[ -z $prs ]]; then
+      echo "You have no open PRs."
+    else
+      printf 'PR\tREVIEW\tAPPROVED BY\tCOMMENTS\tTITLE\n%s\n' "$prs" | column -t -s $'\t'
+    fi
+  else
+    echo "Could not check PRs at $checked_at. Trying again in ${interval}s."
+  fi
+
+  sleep "$interval"
+done
