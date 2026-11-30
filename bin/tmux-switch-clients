@@ -6,7 +6,6 @@ function pick_session() {
       --reverse \
       --border=none \
       --prompt='Go to> ' \
-      --header="[CTRL-X] Kill Session  [CTRL-T] Toggle Preview" \
       --bind='ctrl-x:execute(tmux kill-session -t {})+reload(tmux-list-sessions)'
 }
 
