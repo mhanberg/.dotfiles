@@ -248,8 +248,6 @@ in
       alias icloud="cd $HOME/Library/Mobile\ Documents/com~apple~CloudDocs"
       alias home="cd $HOME"
       alias rebuild-blog="curl -X POST -d {} https://api.netlify.com/build_hooks/$NETLIFY_BLOG_ID"
-      export PATH="$HOME/.bin:$PATH"
-      # export PATH="$HOME/.local/bin:$PATH"
 
       export PATH="$HOME/.bin:$PATH"
     '';
