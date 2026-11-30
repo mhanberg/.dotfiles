@@ -21,10 +21,10 @@
   ];
   homebrew.casks = [
     "alfred"
-    "dbngin"
     "chromedriver"
     "cleanshot"
     "dash"
+    "dbngin"
     "deckset"
     "dropbox"
     "figma"
@@ -35,6 +35,7 @@
     "font-work-sans"
     "ghostty"
     "jordanbaird-ice"
+    "logitune"
     "loopback"
     "monodraw"
     "postico"

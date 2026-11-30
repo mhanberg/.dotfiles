@@ -31,7 +31,6 @@
     "cleanshot"
     "discord"
     "element"
-    "elgato-stream-deck"
     "farrago"
     "fastmail"
     "fission"

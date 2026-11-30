@@ -34,6 +34,7 @@ hm:
 # rebuild nix darwin
 [macos]
 rebuild:
+  nix flake archive ~/.dotfiles
   sudo darwin-rebuild switch --flake ~/.dotfiles
 
 # rebuild nixos

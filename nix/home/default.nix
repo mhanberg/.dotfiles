@@ -389,7 +389,7 @@ in
     enable = true;
     installBatSyntax = false;
     settings = {
-      shell-integration-features = "no-cursor,ssh-env,ssh-terminfo";
+      shell-integration-features = "no-cursor,ssh-env";
       font-family = "JetBrainsMono Nerd Font Mono";
       font-thicken = false;
 
