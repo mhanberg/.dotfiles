@@ -662,11 +662,11 @@
         "zk-slack-canvas": "zk-slack-canvas"
       },
       "locked": {
-        "lastModified": 1795031356,
-        "narHash": "sha256-vnS6sUNqqFGvXVrl+KJIcOsGwffunDPFaIzMWCC8AG8=",
+        "lastModified": 1796049826,
+        "narHash": "sha256-VLBYmh9R+Npd78ECl2rBnGJD1a7lvo6v88AuOcOL+T4=",
         "ref": "refs/heads/main",
-        "rev": "f65ff8b09183e01728319e24f2d094b5f73adf51",
-        "revCount": 76,
+        "rev": "9bde9c600418323190656e9d73fcaf4c01bca2d6",
+        "revCount": 77,
         "type": "git",
         "url": "ssh://git@github.com/mhanberg/work-flake"
       },
