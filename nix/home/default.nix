@@ -72,6 +72,10 @@ in
 
   xdg.enable = true;
 
+  programs.nh = {
+    enable = true;
+    flake = myLib.joinHome "/.dotfiles";
+  };
   programs.rummage = {
     enable = true;
     settings = {

@@ -29,18 +29,17 @@ update-flake-input input:
 
 # run home-manager switch
 hm:
-  home-manager switch --flake ~/.dotfiles -b backup
+  nh home switch ~/.dotfiles -b backup
 
 # rebuild nix darwin
 [macos]
 rebuild:
-  nix flake archive ~/.dotfiles
-  sudo darwin-rebuild switch --flake ~/.dotfiles
+  nh darwin switch ~/.dotfiles
 
 # rebuild nixos
 [linux]
 rebuild:
-  sudo nixos-rebuild switch --flake ~/.dotfiles
+  nh os switch ~/.dotfiles
 
 # update and upgrade homebrew packages
 [macos]
