@@ -1,11 +1,17 @@
 # Edit this configuration file to define what should be installed on
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  rex,
+  ...
+}:
 {
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    rex.nixosModules.default
   ];
 
   # Bootloader.
@@ -163,6 +169,20 @@
   programs.zsh.enable = true;
 
   services.tailscale.enable = true;
+
+  services.rex.loginServer = {
+    enable = true;
+    socketActivation = true;
+
+    accounts.mitchell.principals = [ "tailscale:mhanberg@github" ];
+    defaults = {
+      "tailscale:mhanberg@github" = "mitchell";
+    };
+
+    tailscaleServe = {
+      enable = true;
+    };
+  };
 
   # Install firefox.
   programs.firefox.enable = true;

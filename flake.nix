@@ -21,6 +21,9 @@
       # url = "git+file:/Users/mhanberg/src/tools/work-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    # Share this repo's nixpkgs so Rex and the host's PAM modules agree on glibc.
+    rex.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -34,6 +37,7 @@
       rummage,
       nixpkgs-update,
       work,
+      rex,
     }:
     let
       mkNixos =
@@ -42,7 +46,7 @@
         }:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          specialArgs = { inherit self; };
+          specialArgs = { inherit self rex; };
           modules = [ agenix.nixosModules.default ] ++ extraNixosModules;
         };
       mkDarwin =
@@ -75,6 +79,7 @@
             ./nix/home/diy/merman
             # ./nix/home/diy/scadformat
             rummage.homeManagerModules.default
+            rex.homeManagerModules.default
           ]
           ++ extraModules;
         };

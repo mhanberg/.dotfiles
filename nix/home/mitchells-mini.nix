@@ -7,6 +7,7 @@ in
     ./ssh.nix
     ./ssh-nublar.nix
   ];
+  programs.rex.enable = true;
   services.syncthing = {
     settings = {
       folders =
